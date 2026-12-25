@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -11,11 +11,17 @@
 
 <div class="app">
   <header class="top-bar">
+    <div class="top-bar-actions">
+    <button id="btn-editmode" class="icon-btn" title="Режим редактирования виджетов">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+    </button>
     <button id="btn-settings" class="icon-btn" title="Настройки">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
     </button>
+    </div>
     <div class="center-col">
       <div class="clock-wrap" id="clock-wrap">
+        <canvas id="clock-canvas" class="clock-canvas" width="620" height="180" aria-hidden="true"></canvas>
         <span id="clock">00:00</span>
         <span id="date" class="date"></span>
       </div>
@@ -39,6 +45,83 @@
   <nav id="tabs" class="tabs"></nav>
   <main id="grid" class="grid"></main>
   <p id="empty-hint" class="empty-hint hidden">Группа пуста — нажмите «+ Добавить», чтобы создать плитку</p>
+
+  <section id="widgets-dock" class="widgets-dock">
+  <aside id="calendar-widget" class="calendar-widget hidden">
+    <div class="cal-header">
+      <span class="cal-title">Календарь</span>
+      <span class="cal-drag-grip" title="Перетащить">⠿</span>
+      <button class="widget-lock" data-lock-key="calLocked" title="Заблокировать позицию">🔒</button>
+      <button id="cal-add" class="cal-add" title="Добавить событие">+</button>
+      <button id="cal-refresh" class="cal-refresh" title="Обновить">⟳</button>
+    </div>
+    <div id="cal-body" class="cal-body"><span class="cal-empty">Не подключён</span></div>
+    <div class="widget-resize-handles">
+      <span class="wrh wrh-n" data-dir="n"></span><span class="wrh wrh-s" data-dir="s"></span>
+      <span class="wrh wrh-w" data-dir="w"></span><span class="wrh wrh-e" data-dir="e"></span>
+      <span class="wrh wrh-nw" data-dir="nw"></span><span class="wrh wrh-ne" data-dir="ne"></span>
+      <span class="wrh wrh-sw" data-dir="sw"></span><span class="wrh wrh-se" data-dir="se"></span>
+    </div>
+  </aside>
+
+  <aside id="stocks-widget" class="stocks-widget hidden">
+    <div class="cal-header">
+      <span class="cal-title">Акции</span>
+      <span class="cal-drag-grip" title="Перетащить">⠿</span>
+      <button class="widget-lock" data-lock-key="stocksLocked" title="Заблокировать позицию">🔒</button>
+      <button id="stocks-refresh" class="cal-refresh" title="Обновить">⟳</button>
+    </div>
+    <div id="stocks-body" class="stocks-body"><span class="cal-empty">Загрузка…</span></div>
+    <div class="widget-resize-handles">
+      <span class="wrh wrh-n" data-dir="n"></span><span class="wrh wrh-s" data-dir="s"></span>
+      <span class="wrh wrh-w" data-dir="w"></span><span class="wrh wrh-e" data-dir="e"></span>
+      <span class="wrh wrh-nw" data-dir="nw"></span><span class="wrh wrh-ne" data-dir="ne"></span>
+      <span class="wrh wrh-sw" data-dir="sw"></span><span class="wrh wrh-se" data-dir="se"></span>
+    </div>
+  </aside>
+
+  <aside id="notes-widget" class="notes-widget hidden">
+    <div class="cal-header">
+      <span class="cal-title">Заметки</span>
+      <button class="widget-lock" data-lock-key="notesLocked" title="Заблокировать позицию">🔒</button>
+      <button id="notes-add" class="cal-add" title="Добавить заметку">+</button>
+    </div>
+    <div id="notes-body" class="notes-body"><span class="cal-empty">Заметок нет</span></div>
+    <textarea id="notes-input" class="notes-input" placeholder="Новая заметка…" rows="2"></textarea>
+    <div class="notes-actions">
+      <button type="button" class="btn small primary" id="notes-save">Добавить</button>
+    </div>
+    <div class="widget-resize-handles">
+      <span class="wrh wrh-n" data-dir="n"></span><span class="wrh wrh-s" data-dir="s"></span>
+      <span class="wrh wrh-w" data-dir="w"></span><span class="wrh wrh-e" data-dir="e"></span>
+      <span class="wrh wrh-nw" data-dir="nw"></span><span class="wrh wrh-ne" data-dir="ne"></span>
+      <span class="wrh wrh-sw" data-dir="sw"></span><span class="wrh wrh-se" data-dir="se"></span>
+    </div>
+  </aside>
+
+  <aside id="todo-widget" class="todo-widget hidden">
+    <div class="cal-header">
+      <span class="cal-title">Задачи</span>
+      <button class="widget-lock" data-lock-key="todoLocked" title="Заблокировать позицию">🔒</button>
+      <button id="todo-clear-done" class="cal-add" title="Убрать выполненные">🗑</button>
+    </div>
+    <div id="todo-body" class="todo-body"><span class="cal-empty">Задач нет</span></div>
+    <div class="todo-add-row">
+      <input type="text" id="todo-input" class="notes-input" placeholder="Новая задача…">
+      <button type="button" class="btn small primary" id="todo-save">+</button>
+    </div>
+    <div class="widget-resize-handles">
+      <span class="wrh wrh-n" data-dir="n"></span><span class="wrh wrh-s" data-dir="s"></span>
+      <span class="wrh wrh-w" data-dir="w"></span><span class="wrh wrh-e" data-dir="e"></span>
+      <span class="wrh wrh-nw" data-dir="nw"></span><span class="wrh wrh-ne" data-dir="ne"></span>
+      <span class="wrh wrh-sw" data-dir="sw"></span><span class="wrh wrh-se" data-dir="se"></span>
+    </div>
+  </aside>
+  </section>
+
+  <button id="carousel-fab" class="carousel-fab hidden" title="Следующие обои">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="16" rx="2"/><polyline points="21 9 18 12 21 15"/></svg>
+  </button>
 </div>
 
 <!-- модалка плитки -->
@@ -55,9 +138,20 @@
       <label class="checkbox-line"><input type="checkbox" id="f-favicon" checked> Взять иконку сайта</label>
       <label class="checkbox-line"><input type="checkbox" id="f-noiconbg"> Прозрачный фон иконки</label>
       <label>Цвет иконки
-        <input type="color" id="f-color" value="#e8eaf6">
+        <label class="color-swatch" title="Выбрать цвет">
+          <input type="color" id="f-color" value="#e8eaf6">
+          <span class="swatch-circle" id="f-color-circle"></span>
+          <span class="swatch-hex" id="f-color-hex">#e8eaf6</span>
+        </label>
       </label>
       <label style="margin-top:4px">Выбрать иконку
+        <div class="icon-toolbar">
+          <button type="button" class="btn small" id="btn-icon-url">🔗 По ссылке</button>
+          <label class="btn small upload-icon">📁 Из файла
+            <input type="file" id="icon-file-input" accept="image/*">
+          </label>
+          <button type="button" class="btn small danger hidden" id="btn-icon-clear">Очистить</button>
+        </div>
         <div id="icon-picker" class="icon-picker"></div>
       </label>
       <input type="hidden" id="f-group">
@@ -80,7 +174,11 @@
         <input type="text" id="g-name" placeholder="Например: Работа" required>
       </label>
       <label>Цвет вкладки
-        <input type="color" id="g-color" value="#007aff">
+        <label class="color-swatch" title="Выбрать цвет">
+          <input type="color" id="g-color" value="#007aff">
+          <span class="swatch-circle" id="g-color-circle"></span>
+          <span class="swatch-hex" id="g-color-hex">#007aff</span>
+        </label>
       </label>
       <div class="modal-actions">
         <button type="button" id="group-delete" class="btn danger hidden">Удалить группу</button>
@@ -92,107 +190,238 @@
   </div>
 </div>
 
-<!-- модалка настроек -->
-<div id="modal-settings" class="modal hidden">
+<!-- модалка нового события -->
+<div id="modal-event" class="modal hidden">
   <div class="modal-box glass">
-    <h3>Настройки</h3>
-
-    <div class="setting-section">
-      <label class="setting-label">Тема оформления</label>
-      <div class="theme-row">
-        <button class="theme-btn" data-theme="light">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          Светлая
-        </button>
-        <button class="theme-btn" data-theme="dark">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          Тёмная
-        </button>
-        <button class="theme-btn" data-theme="glass">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          Стекло
-        </button>
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Акцентный цвет</label>
-      <div class="accent-row">
-        <label class="accent-picker" style="background:#007aff" data-accent="#007aff"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#ff3b30" data-accent="#ff3b30"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#34c759" data-accent="#34c759"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#ff9500" data-accent="#ff9500"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#af52de" data-accent="#af52de"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#ff7de1" data-accent="#ff7de1"><input type="radio" name="accent"></label>
-        <label class="accent-picker" style="background:#5ac8fa" data-accent="#5ac8fa"><input type="radio" name="accent"></label>
-        <input type="color" id="s-accent" value="#007aff" title="Свой цвет">
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Фоновая картинка</label>
-      <label class="upload-btn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Выбрать изображение
-        <input type="file" id="s-bgfile" accept="image/*">
+    <h3 id="event-modal-title">Новое событие</h3>
+    <form id="event-form">
+      <label>Название
+        <input type="text" id="ev-title" placeholder="Например: Встреча" required>
       </label>
-      <button id="s-bgclear" class="btn small hidden">Сбросить фон</button>
-      <div id="bg-preview" class="bg-preview hidden"></div>
-      <div class="bg-fit-row" id="bg-fit-row">
-        <button class="bg-fit-btn" data-fit="cover">Заполнить</button>
-        <button class="bg-fit-btn" data-fit="contain">Вписать</button>
-        <button class="bg-fit-btn" data-fit="stretch">Растянуть</button>
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Цвет текста</label>
-      <div class="theme-row text-color-row">
-        <button class="theme-btn" data-text="auto">Авто</button>
-        <button class="theme-btn" data-text="white">Белый</button>
-        <button class="theme-btn" data-text="dark">Тёмный</button>
-      </div>
-      <div style="margin-top:6px">
-        <input type="color" id="s-textcolor" value="#1d1d1f" title="Свой цвет">
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Стиль часов</label>
-      <div class="theme-row clock-style-row">
-        <button class="theme-btn" data-clock="default">Стандарт</button>
-        <button class="theme-btn" data-clock="classic">Классика</button>
-        <button class="theme-btn" data-clock="minimal">Минимум</button>
-        <button class="theme-btn" data-clock="bold">Жирный</button>
-        <button class="theme-btn" data-clock="retro">Ретро</button>
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Цвет часов</label>
-      <div class="theme-row clock-color-row">
-        <button class="theme-btn" data-clockcolor="auto">Авто</button>
-        <button class="theme-btn" data-clockcolor="white">Белый</button>
-        <button class="theme-btn" data-clockcolor="dark">Тёмный</button>
-      </div>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Элементы</label>
-      <label class="checkbox-line"><input type="checkbox" id="s-clock"> Часы</label>
-      <label class="checkbox-line"><input type="checkbox" id="s-search"> Поиск</label>
-      <label class="checkbox-line"><input type="checkbox" id="s-favicon"> Авто-иконки для новых</label>
-      <label class="checkbox-line"><input type="checkbox" id="s-hovergroups"> Переключение групп по наведению</label>
-    </div>
-
-    <div class="setting-section">
-      <label class="setting-label">Бэкап</label>
-      <div class="backup-row">
-        <button type="button" class="btn small" id="btn-backup">Скачать бэкап</button>
-        <label class="btn small upload-backup">Восстановить
-          <input type="file" id="s-backupfile" accept=".json,application/json">
+      <div class="ev-row">
+        <label>Дата
+          <input type="date" id="ev-date">
+        </label>
+        <label>Время
+          <input type="time" id="ev-time">
         </label>
       </div>
+      <label class="checkbox-line"><input type="checkbox" id="ev-allday"> Весь день</label>
+      <label>Описание
+        <input type="text" id="ev-desc" placeholder="Необязательно">
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="event-delete" class="btn danger hidden">Удалить</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Отмена</button>
+        <button type="submit" class="btn primary" id="event-submit-btn">Создать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- универсальное окно ввода/подтверждения -->
+<div id="modal-dialog" class="modal hidden">
+  <div class="modal-box glass dialog-box">
+    <h3 id="dlg-title">Ввод</h3>
+    <p id="dlg-message" class="dlg-message hidden"></p>
+    <textarea id="dlg-input" class="notes-input dlg-input" rows="3"></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="dlg-cancel">Отмена</button>
+      <button type="button" class="btn primary" id="dlg-ok">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- модалка настроек -->
+<div id="modal-settings" class="modal hidden">
+  <div class="modal-box glass settings-box">
+    <div class="settings-head">
+      <h3>Настройки</h3>
+    </div>
+
+    <div class="settings-grid">
+
+      <section class="settings-card span-2">
+        <div class="settings-card-title">Виджеты и элементы</div>
+        <div class="settings-cols">
+          <div class="setting-section">
+            <label class="setting-label">Элементы</label>
+            <div class="checkbox-grid">
+              <label class="checkbox-line"><input type="checkbox" id="s-clock"> Часы</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-search"> Поиск</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-favicon"> Авто-иконки</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-hovergroups"> Группы по наведению</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-calendar"> Календарь</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-stocks"> Акции</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-notes"> Заметки</label>
+              <label class="checkbox-line"><input type="checkbox" id="s-todo"> Задачи (TODO)</label>
+            </div>
+          </div>
+          <div>
+            <div class="setting-section" id="widget-size-section">
+              <label class="setting-label">Размер виджетов</label>
+              <select id="s-widgetsize" class="text-input">
+                <option value="sm">Малый</option>
+                <option value="md">Средний</option>
+                <option value="lg">Большой</option>
+              </select>
+            </div>
+            <div class="setting-section" id="calendar-settings">
+              <label class="setting-label">Google Календарь</label>
+              <p class="cal-hint">Вставь Client ID из Google Cloud Console (вида <code>xxx.apps.googleusercontent.com</code>) и нажми «Подключить».</p>
+              <input type="text" id="s-calclientid" class="text-input" placeholder="123456.apps.googleusercontent.com">
+              <div class="cal-actions">
+                <button type="button" class="btn small primary" id="s-calconnect">Подключить</button>
+                <button type="button" class="btn small danger" id="s-callocout">Отключить</button>
+              </div>
+              <div class="cal-status" id="s-calstatus">Отключено</div>
+            </div>
+            <div class="setting-section" id="stocks-settings">
+              <label class="setting-label">Акции (Мосбиржа)</label>
+              <p class="cal-hint">Тикеры через пробел, латиницей. Например: <code>SBER GAZP YNDX LKOH</code></p>
+              <input type="text" id="s-stocktickers" class="text-input" placeholder="SBER GAZP YNDX">
+              <div class="cal-actions">
+                <button type="button" class="btn small primary" id="s-stockssave">Сохранить тикеры</button>
+              </div>
+              <div class="cal-status" id="s-stocksstatus"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <div class="settings-card-title">Тема и цвета</div>
+        <div class="setting-section">
+          <label class="setting-label">Тема оформления</label>
+          <div class="theme-row">
+            <button class="theme-btn" data-theme="light">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              Светлая
+            </button>
+            <button class="theme-btn" data-theme="dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              Тёмная
+            </button>
+            <button class="theme-btn" data-theme="glass">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Стекло
+            </button>
+          </div>
+        </div>
+        <div class="setting-section">
+          <label class="setting-label">Акцентный цвет</label>
+          <div class="accent-row">
+            <label class="accent-picker" style="background:#007aff" data-accent="#007aff"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#ff3b30" data-accent="#ff3b30"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#34c759" data-accent="#34c759"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#ff9500" data-accent="#ff9500"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#af52de" data-accent="#af52de"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#ff7de1" data-accent="#ff7de1"><input type="radio" name="accent"></label>
+            <label class="accent-picker" style="background:#5ac8fa" data-accent="#5ac8fa"><input type="radio" name="accent"></label>
+            <label class="color-field" title="Свой цвет">
+              <input type="color" id="s-accent" value="#007aff">
+              <span class="color-field-hex" id="s-accent-hex">#007aff</span>
+            </label>
+          </div>
+        </div>
+        <div class="setting-section">
+          <label class="setting-label">Цвет текста</label>
+          <div class="theme-row text-color-row">
+            <button class="theme-btn" data-text="auto">Авто</button>
+            <button class="theme-btn" data-text="white">Белый</button>
+            <button class="theme-btn" data-text="dark">Тёмный</button>
+          </div>
+          <div class="color-row">
+            <label class="color-field" title="Свой цвет">
+              <input type="color" id="s-textcolor" value="#1d1d1f">
+              <span class="color-field-hex" id="s-textcolor-hex">#1d1d1f</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <div class="settings-card-title">Часы</div>
+        <div class="setting-section">
+          <label class="setting-label">Стиль часов</label>
+          <div class="theme-row clock-style-row">
+            <button class="theme-btn" data-clock="default">Стандарт</button>
+            <button class="theme-btn" data-clock="classic">Классика</button>
+            <button class="theme-btn" data-clock="minimal">Минимум</button>
+            <button class="theme-btn" data-clock="bold">Жирный</button>
+            <button class="theme-btn" data-clock="retro">Ретро</button>
+            <button class="theme-btn" data-clock="glass">Стекло</button>
+          </div>
+        </div>
+        <div class="setting-section">
+          <label class="setting-label">Цвет часов</label>
+          <div class="theme-row clock-color-row">
+            <button class="theme-btn" data-clockcolor="auto">Авто</button>
+            <button class="theme-btn" data-clockcolor="white">Белый</button>
+            <button class="theme-btn" data-clockcolor="dark">Тёмный</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card span-2">
+        <div class="settings-card-title">Фон</div>
+        <div class="settings-cols">
+          <div class="setting-section">
+            <label class="setting-label">Фоновая картинка</label>
+            <div class="theme-row bg-mode-row">
+              <button class="theme-btn" data-bgmode="single">Одна картинка</button>
+              <button class="theme-btn" data-bgmode="carousel">Карусель обоев</button>
+            </div>
+            <div id="bg-single-block">
+              <label class="upload-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Выбрать изображение
+                <input type="file" id="s-bgfile" accept="image/*">
+              </label>
+              <button id="s-bgclear" class="btn small hidden">Сбросить фон</button>
+              <div id="bg-preview" class="bg-preview hidden"></div>
+            </div>
+            <div class="bg-fit-row" id="bg-fit-row">
+              <button class="bg-fit-btn" data-fit="cover">Заполнить</button>
+              <button class="bg-fit-btn" data-fit="contain">Вписать</button>
+              <button class="bg-fit-btn" data-fit="stretch">Растянуть</button>
+            </div>
+          </div>
+          <div class="setting-section" id="carousel-settings">
+            <label class="setting-label">Карусель обоев</label>
+            <label class="upload-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Выбрать папку с обоями
+              <input type="file" id="s-bgfolder" webkitdirectory directory multiple accept="image/*">
+            </label>
+            <button id="s-carousel-clear" class="btn small danger">Очистить карусель</button>
+            <div class="carousel-meta" id="carousel-meta"></div>
+            <label class="setting-label" style="margin-top:12px">Смена каждые</label>
+            <div class="theme-row">
+              <button class="theme-btn" data-carinterval="15">15 сек</button>
+              <button class="theme-btn" data-carinterval="60">1 мин</button>
+              <button class="theme-btn" data-carinterval="300">5 мин</button>
+              <button class="theme-btn" data-carinterval="1800">30 мин</button>
+              <button class="theme-btn" data-carinterval="3600">1 час</button>
+            </div>
+            <div class="carousel-count" id="carousel-count"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card span-2">
+        <div class="settings-card-title">Бэкап</div>
+        <div class="setting-section">
+          <div class="backup-row">
+            <button type="button" class="btn small" id="btn-backup">Скачать бэкап</button>
+            <label class="btn small upload-backup">Восстановить
+              <input type="file" id="s-backupfile" accept=".json,application/json">
+            </label>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <div class="modal-actions">
@@ -201,6 +430,7 @@
     </div>
   </div>
 </div>
+
 
 <div class="toast hidden" id="toast"></div>
 

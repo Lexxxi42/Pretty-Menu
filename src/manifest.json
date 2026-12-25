@@ -1,13 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Pretty-menu",
-  "version": "1.0",
-  "description": "Google homepage extension",
-  "permissions": ["contextMenus", "storage", "tabs"],
+  "version": "1.32",
+  "description": "Умные плитки-закладки: группы, поиск, темы, свой фон. Правый клик на сайте → добавить в плитки.",
+  "permissions": ["contextMenus", "storage", "tabs", "identity"],
+"oauth2": {
+    "client_id": "116890480368-mn29kgs4r70mrpgsgmd7mfenfu0e214i.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
   "host_permissions": [
     "https://www.google.com/*",
     "https://lens.google.com/*",
-    "https://www.lens.google.com/*"
+    "https://www.lens.google.com/*",
+    "https://www.googleapis.com/*",
+    "https://iss.moex.com/*",
+    "https://iss-ru.iss.moex.com/*"
   ],
   "background": {
     "service_worker": "background.js"
